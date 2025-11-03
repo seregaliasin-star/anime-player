@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime News Scan Player</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .player-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .anime-title {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .episode-info {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            margin-bottom: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            color: #667eea;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .telegram-brand {
+            margin-top: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .player-container {
+                padding: 20px;
+            }
+            
+            .anime-title {
+                font-size: 20px;
+            }
+            
+            .episode-info {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <h1 class="anime-title" id="animeTitle">Anime News Scan</h1>
+        <p class="episode-info" id="episodeInfo">Загрузка плеера...</p>
+        
+        <div class="video-wrapper">
+            <video id="videoPlayer" controls>
+                Ваш браузер не поддерживает видео элемент.
+            </video>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="toggleFullscreen()">📺 Полный экран</button>
+            <button class="btn" onclick="goBack()">← Назад</button>
+        </div>
+
+        <div id="loading" class="loading">
+            ⏳ Загрузка видео...
+        </div>
+
+        <div id="error" class="error" style="display: none;">
+            ❌ Ошибка загрузки видео
+        </div>
+
+        <div class="telegram-brand">
+            Powered by Anime News Scan
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрываем на весь экран
+        
+        // Получаем параметры из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoFileId = urlParams.get('video_id');
+        const title = decodeURIComponent(urlParams.get('title') || 'Аниме');
+        const episode = urlParams.get('episode') || '1';
+
+        // Элементы DOM
+        const videoPlayer = document.getElementById('videoPlayer');
+        const animeTitle = document.getElementById('animeTitle');
+        const episodeInfo = document.getElementById('episodeInfo');
+        const loadingElement = document.getElementById('loading');
+        const errorElement = document.getElementById('error');
+
+        // Устанавливаем заголовки
+        animeTitle.textContent = title;
+        episodeInfo.textContent = `Серия ${episode}`;
+
+        // Функция для получения прямого URL видео через бота
+        async function getVideoUrl(fileId) {
+            try {
+                // В реальном приложении здесь будет запрос к вашему боту
+                // который вернет прямую ссылку на видео
+                return `https://api.telegram.org/file/bot${getBotToken()}/${fileId}`;
+            } catch (error) {
+                console.error('Ошибка получения URL видео:', error);
+                return null;
+            }
+        }
+
+        // Функция для загрузки видео (заглушка - в реальности нужен бэкенд)
+        async function loadVideo() {
+            try {
+                loadingElement.style.display = 'block';
+                errorElement.style.display = 'none';
+                
+                // Здесь будет реальная логика загрузки видео
+                // Показываем сообщение о необходимости настройки бэкенда
+                loadingElement.innerHTML = `
+                    🎬 Видео-плеер готов к работе!<br><br>
+                    <small>Для полной функциональности нужно настроить бэкенд<br>
+                    который будет передавать прямые ссылки на видео</small>
+                `;
+                
+                // В реальном приложении:
+                // const videoUrl = await getVideoUrl(videoFileId);
+                // if (videoUrl) {
+                //     videoPlayer.src = videoUrl;
+                //     videoPlayer.style.display = 'block';
+                //     loadingElement.style.display = 'none';
+                // }
+                
+            } catch (error) {
+                console.error('Ошибка загрузки видео:', error);
+                loadingElement.style.display = 'none';
+                errorElement.style.display = 'block';
+                errorElement.innerHTML = '❌ Ошибка загрузки видео. Попробуйте позже.';
+            }
+        }
+
+        // Функция для переключения полноэкранного режима
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                if (videoPlayer.requestFullscreen) {
+                    videoPlayer.requestFullscreen();
+                } else if (videoPlayer.webkitRequestFullscreen) {
+                    videoPlayer.webkitRequestFullscreen();
+                } else if (videoPlayer.msRequestFullscreen) {
+                    videoPlayer.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+
+        // Функция для возврата назад
+        function goBack() {
+            tg.close(); // Закрываем Web App и возвращаемся в Telegram
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            if (videoFileId) {
+                loadVideo();
+            } else {
+                loadingElement.style.display = 'none';
+                errorElement.style.display = 'block';
+                errorElement.textContent = '❌ Не указан идентификатор видео';
+            }
+        });
+
+        // Обработчик изменения полноэкранного режима
+        document.addEventListener('fullscreenchange', function() {
+            // Дополнительная логика при изменении режима
+        });
+    </script>
+</body>
+</html>
